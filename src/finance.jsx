@@ -1,5 +1,5 @@
 // Blocos de finanças: lançamentos do mês, orçamento por categoria, metas e carteira de investimentos.
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Copy, Plus, X } from 'lucide-react'
 import { useApp, uid } from './store.jsx'
 import { parse, today } from './dates.js'
@@ -17,8 +17,10 @@ export function amount(s) {
   return Number.isFinite(n) ? n : 0
 }
 function Money({ value, onChange, ...p }) {
-  const [v, set] = useState(null)
-  return <input inputMode="decimal" className="money" placeholder="0,00" value={v ?? (value ? num.format(value) : '')} onFocus={e => { set(value ? num.format(value) : ''); const el = e.target; requestAnimationFrame(() => el.select()) }} onChange={e => { set(e.target.value); onChange(amount(e.target.value)) }} onBlur={() => set(null)} {...p} />
+  const [v, set] = useState(null), ref = useRef(), on = v !== null
+  // seleciona o valor logo ao entrar no campo, nunca depois de já ter começado a digitar
+  useLayoutEffect(() => { if (on) ref.current.select() }, [on])
+  return <input ref={ref} inputMode="decimal" className="money" placeholder="0,00" value={v ?? (value ? num.format(value) : '')} onFocus={() => set(value ? num.format(value) : '')} onChange={e => { set(e.target.value); onChange(amount(e.target.value)) }} onBlur={() => set(null)} {...p} />
 }
 const shiftM = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
 const MonthNav = ({ m, set, children }) => { const { t } = useApp(); return <div className="mnav"><button className="round soft" aria-label={t('prev')} onClick={() => set(shiftM(m, -1))}><ChevronLeft size={18} /></button><strong aria-live="polite">{cap(t.fmt(parse(m + '-01'), { month: 'long', year: 'numeric' }))}</strong><button className="round soft" aria-label={t('next')} onClick={() => set(shiftM(m, 1))}><ChevronRight size={18} /></button>{children}</div> }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Home, CalendarDays, Search, Bell, Plus, Settings as Gear, ChevronLeft, ChevronRight, ArrowUpRight, List, Columns3, SlidersHorizontal, X, Camera } from 'lucide-react'
+import { Home, CalendarDays, Search, Bell, Plus, Settings as Gear, ChevronLeft, ChevronRight, ArrowUpRight, List, Columns3, SlidersHorizontal, X, ImagePlus } from 'lucide-react'
 import { useApp } from './store.jsx'
 import { Seg, FolderCard, ICON, Tick, useToggle, dueText } from './ui.jsx'
 import { Notes, Reminders, Files } from './extras.jsx'
@@ -70,7 +70,7 @@ function SpaceCard({ s, n }) {
 }
 
 function HomePage() {
-  const { t, live, go, db, up, say, modal, editing } = useApp(), [day, set] = useState(today()), sit = useSituation(), cover = useImage('cover'), photo = useImage('profile'), blk = homeOf(db), on = b => !blk.off.includes(b)
+  const { t, live, go, db, up, say, modal, editing } = useApp(), [day, set] = useState(today()), sit = useSituation(), cover = useImage('cover'), blk = homeOf(db), on = b => !blk.off.includes(b)
   const open = live.items.filter(isOpen).sort(byDate), late = open.filter(isLate)
   const td = live.items.filter(i => occursOn(i, today()) && !isDone(i, today()))
   const wk = open.filter(i => { const d = nextDate(i); return d && diff(d, today()) > 0 && diff(d, today()) <= 7 })
@@ -78,10 +78,9 @@ function HomePage() {
     <div className="left">
       <section className={'hero' + (cover ? ' pic' : '')}>{cover ? <img className="cover" src={cover.url} alt="" style={{ objectPosition: `50% ${cover.pos}%` }} /> : <Waves />}
         <div className="top"><div><p>{cap(t.fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
-        <h1><Ed k="hello" />{(db.person || editing) && <>, <b><Ed col="me">{db.person}</Ed></b></>}!</h1></div>
-          <button className="photo" aria-label={t('profile')} onClick={() => modal({ k: 'profile' })}>{photo ? <img src={photo.url} alt="" /> : <Camera size={26} />}</button></div>
+        <h1><Ed k="hello" />{(db.person || editing) && <>, <b><Ed col="me">{db.person}</Ed></b></>}!</h1></div></div>
         {on('stats') && <div className="stats">{[[td, 'today'], [late, 'late'], [wk, 'week']].map(([a, k]) => <button key={k} onClick={() => go('agenda')}><b>{a.length}</b><Ed k={k} />{k === 'late' && a.length > 0 && <i className="cdot" style={sit(a[0]).style} />}</button>)}</div>}
-        <EditBtn /></section>
+        <div className="row wrap tools"><button className="chip editbtn" onClick={() => modal({ k: 'profile' })}><ImagePlus size={17} />{t(cover ? 'changeBg' : 'addBg')}</button><EditBtn /></div></section>
       {editing && <HomeBlocks />}
       {on('spaces') && <section style={{ order: blk.flip ? 2 : 1 }}><header className="hd"><h2><Ed k="spaces" /></h2><button className="link" onClick={() => modal({ k: 'manage' })}>{t('manage')}</button></header><div className="spaces">{live.spaces.map(s => { const ids = live.menus.filter(m => m.space === s.id).map(m => m.id); return <SpaceCard key={s.id} s={s} n={open.filter(i => ids.includes(i.menu)).length} /> })}
         <button className="space plus" onClick={() => modal({ k: 'newSpace' })}><Plus size={22} /><Ed k="newSpace" /></button></div></section>}

@@ -108,9 +108,9 @@ export function ImageField({ owner, label, max = 1600, wide }) {
 export function Profile() {
   const { db, up, t, modal } = useApp()
   return <Overlay onClose={() => modal(null)} label={t('profile')}><div className="form"><h2>{t('profile')}</h2>
+    <ImageField owner="cover" label={t('cover')} max={2000} wide />
     <div className="two even"><label>{t('greeting')}<input id="p-hello" value={t('hello')} onChange={e => up(d => { ((d.texts ||= {})[d.lang] ||= {}).hello = e.target.value })} /></label>
-      <label>{t('yourName')}<input id="p-name" value={db.person} onChange={e => up(d => { d.person = e.target.value })} /></label></div>
-    <ImageField owner="profile" label={t('photo')} max={640} /><ImageField owner="cover" label={t('cover')} wide /></div></Overlay>
+      <label>{t('yourName')}<input id="p-name" value={db.person} onChange={e => up(d => { d.person = e.target.value })} /></label></div></div></Overlay>
 }
 
 export const BLOCKS = ['stats', 'spaces', 'upcoming', 'panel']

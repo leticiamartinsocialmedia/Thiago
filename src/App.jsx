@@ -3,7 +3,7 @@ import { Home, CalendarDays, Search, Bell, Plus, Settings as Gear, ChevronLeft, 
 import { useApp } from './store.jsx'
 import { Seg, FolderCard, ICON, Tick, useToggle, dueText } from './ui.jsx'
 import { Notes, Reminders, Files } from './extras.jsx'
-import { Ed, TextModal, Profile, useImage, CoverArt, HomeBlocks, homeOf, EditBtn, EditBar, useStatuses, useSituation, Legend } from './custom.jsx'
+import { Ed, TextModal, Profile, useImage, useCover, CoverArt, HomeBlocks, homeOf, EditBtn, EditBar, useStatuses, useSituation, Legend } from './custom.jsx'
 import { NewMenu, NewSpace, ManageMenus } from './menus.jsx'
 import { BlockPage, hasTasks, blockText } from './blocks.jsx'
 import { NewItem, ItemSheet, EditMenu, EditSpace, Settings } from './sheets.jsx'
@@ -71,7 +71,7 @@ function SpaceCard({ s, n }) {
 }
 
 function HomePage() {
-  const { t, live, go, db, up, say, modal, editing } = useApp(), [day, set] = useState(today()), sit = useSituation(), cover = useImage('cover'), blk = homeOf(db), on = b => !blk.off.includes(b)
+  const { t, live, go, db, up, say, modal, editing } = useApp(), [day, set] = useState(today()), sit = useSituation(), cover = useCover(), blk = homeOf(db), on = b => !blk.off.includes(b)
   const open = live.items.filter(isOpen).sort(byDate), late = open.filter(isLate)
   const td = live.items.filter(i => occursOn(i, today()) && !isDone(i, today()))
   const wk = open.filter(i => { const d = nextDate(i); return d && diff(d, today()) > 0 && diff(d, today()) <= 7 })

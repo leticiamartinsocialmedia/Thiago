@@ -72,6 +72,14 @@ export function useImage(owner) {
   return f && img.id === f.id ? { url: img.url, pos: f.pos ?? 50, x: f.x ?? 85, fill: !!f.fill } : null
 }
 
+// Capa da tela atual: no celular vale a própria, se houver; senão, a do computador.
+const phone = matchMedia('(max-width:760px)')
+export function useCover() {
+  const [small, set] = useState(phone.matches), own = useImageFile('cover-m')
+  useEffect(() => { const f = () => set(phone.matches); phone.addEventListener('change', f); return () => phone.removeEventListener('change', f) }, [])
+  return useImage(small && own ? 'cover-m' : 'cover')
+}
+
 // Capa que aceita qualquer formato: a foto inteira por cima dela mesma desfocada, ou preenchendo com corte.
 export function CoverArt({ img }) {
   const [r, set] = useState(0)
@@ -92,7 +100,7 @@ async function shrink(file, max) {
   return out
 }
 
-export function ImageField({ owner, label, max = 1600, wide }) {
+export function ImageField({ owner, label, max = 1600, wide, tall, hint }) {
   const { up, t, say, trash } = useApp(), ref = useRef(), f = useImageFile(owner), img = useImage(owner), [busy, setBusy] = useState(false)
   const take = async file => {
     if (!file) return
@@ -106,20 +114,21 @@ export function ImageField({ owner, label, max = 1600, wide }) {
     } catch { say(t('imgErr')) }
     setBusy(false)
   }
-  return <div className="imgf"><h3>{label}</h3>
-    <button type="button" className={'pick' + (wide ? ' wide' : '')} disabled={busy} aria-label={`${t(f ? 'changeImg' : 'addImg')}: ${label}`} onClick={() => ref.current.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]) }}>
+  return <div className="imgf"><h3>{label}</h3>{hint && <p className="hint small">{hint}</p>}
+    <button type="button" className={'pick' + (wide ? ' wide' : '') + (tall ? ' tall' : '')} disabled={busy} aria-label={`${t(f ? 'changeImg' : 'addImg')}: ${label}`} onClick={() => ref.current.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]) }}>
       {img ? wide ? <CoverArt img={img} /> : <img src={img.url} alt="" /> : <ImagePlus size={26} />}</button>
     <div className="row"><button type="button" className="chip" disabled={busy} onClick={() => ref.current.click()}>{t(f ? 'changeImg' : 'addImg')}</button>
       {f && <button type="button" className="ghost" aria-label={`${t('remove')}: ${label}`} onClick={() => trash('files', f.id, label)}><Trash2 size={17} /></button>}</div>
     {wide && f && <Seg small label={t('imgFit')} value={f.fill ? 'fill' : 'fit'} onChange={v => up(d => { d.files.find(x => x.id === f.id).fill = v === 'fill' })} options={[{ id: 'fit', label: t('fitWhole') }, { id: 'fill', label: t('fitFill') }]} />}
-    {wide && f && <label>{t('imgPos')}<input id={'pos-' + owner} type="range" min="0" max="100" value={f.fill ? f.pos ?? 50 : f.x ?? 85} onChange={e => up(d => { const x = d.files.find(y => y.id === f.id); x[x.fill ? 'pos' : 'x'] = +e.target.value })} /></label>}
+    {wide && f && (f.fill || !tall) && <label>{t('imgPos')}<input id={'pos-' + owner} type="range" min="0" max="100" value={f.fill ? f.pos ?? 50 : f.x ?? 85} onChange={e => up(d => { const x = d.files.find(y => y.id === f.id); x[x.fill ? 'pos' : 'x'] = +e.target.value })} /></label>}
     <input ref={ref} type="file" accept="image/*" hidden onChange={e => { take(e.target.files[0]); e.target.value = '' }} /></div>
 }
 
 export function Profile() {
   const { db, up, t, modal } = useApp()
   return <Overlay onClose={() => modal(null)} label={t('profile')}><div className="form"><h2>{t('profile')}</h2>
-    <ImageField owner="cover" label={t('cover')} max={2000} wide />
+    <ImageField owner="cover" label={t('coverPc')} max={2000} wide />
+    <section><ImageField owner="cover-m" label={t('coverPhone')} hint={t('coverPhoneHint')} max={1400} wide tall /></section>
     <div className="two even"><label>{t('greeting')}<input id="p-hello" value={t('hello')} onChange={e => up(d => { ((d.texts ||= {})[d.lang] ||= {}).hello = e.target.value })} /></label>
       <label>{t('yourName')}<input id="p-name" value={db.person} onChange={e => up(d => { d.person = e.target.value })} /></label></div></div></Overlay>
 }

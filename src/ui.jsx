@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { X, Check, Briefcase, GraduationCap, Church, Folder, Bell, Repeat, Paperclip, StickyNote } from 'lucide-react'
+import { X, Check, Briefcase, GraduationCap, Church, Folder, Bell, Repeat, Paperclip, StickyNote, Heart, Music, House, Wallet, Dumbbell, Plane, BookOpen, Users, Star, Landmark } from 'lucide-react'
 import { useApp } from './store.jsx'
-import { nextDate, isLate, isDone, diff, today, parse } from './dates.js'
+import { useSituation, Ed } from './custom.jsx'
+import { nextDate, isDone, diff, today, parse } from './dates.js'
 
-export const ICON = { work: Briefcase, study: GraduationCap, church: Church, folder: Folder }
+export const ICON = { work: Briefcase, study: GraduationCap, church: Church, folder: Folder, landmark: Landmark, book: BookOpen, music: Music, heart: Heart, house: House, wallet: Wallet, sport: Dumbbell, plane: Plane, users: Users, star: Star }
 
 export function Overlay({ onClose, label, kind = 'modal', children }) {
   const ref = useRef(), { t } = useApp()
@@ -35,8 +36,8 @@ export function Overlay({ onClose, label, kind = 'modal', children }) {
 
 export const Seg = ({ options, value, onChange, label, small }) =>
   <div className={'seg' + (small ? ' small' : '')} role="group" aria-label={label}>
-    {options.map(o => <button key={o.id} className={value === o.id ? 'on' : ''} aria-pressed={value === o.id} aria-label={o.icon && !o.text ? o.label : undefined} onClick={() => onChange(o.id)}>
-      {o.icon && <o.icon size={18} />}{o.text !== false && (o.text || (!o.icon && o.label))}{o.n > 0 && <i>{o.n}</i>}
+    {options.map(o => <button key={o.id} className={value === o.id ? 'on' : ''} aria-pressed={value === o.id} style={o.color && { '--c': o.color }} aria-label={o.icon && !o.text ? o.label : undefined} onClick={() => onChange(o.id)}>
+      {o.color && <i className="cdot" />}{o.icon && <o.icon size={18} />}{o.text !== false && (o.text || (!o.icon && (o.k ? <Ed k={o.k} /> : o.label)))}{o.n > 0 && <i>{o.n}</i>}
     </button>)}
   </div>
 
@@ -68,16 +69,16 @@ export function dueText(t, it) {
 
 // Cartão em formato de pasta.
 export function FolderCard({ it, showMenu }) {
-  const { t, live, openItem } = useApp(), toggle = useToggle()
+  const { t, live, openItem } = useApp(), toggle = useToggle(), sit = useSituation()(it)
   const menu = live.menus.find(m => m.id === it.menu)
-  const late = isLate(it), done = !it.repeat && it.status === 'done'
+  const done = !it.repeat && it.status === 'done'
   const tot = it.checks.length, ok = it.checks.filter(c => c.done).length
   const n = c => live[c].filter(x => x.owner === it.id).length
   return <article className={'fold' + (it.priority && !done ? ' dark' : '') + (done ? ' is-done' : '')}>
     <div className="fold-top">
-      <span className="tab"><span className={'due' + (late ? ' late' : '')}>{dueText(t, it)}</span></span>
+      <span className="tab"><span className={'due' + (sit.id === 'todo' ? '' : ' tint')} style={sit.style}>{dueText(t, it)}</span></span>
       <svg viewBox="0 0 48 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C24 0 22 48 48 48H0Z" /></svg>
-      <span className="where">{showMenu ? t.L(menu.name) : it.repeat ? t('r_' + it.repeat) : t(it.status)}</span>
+      <span className="where">{showMenu ? <><b>{t.L(menu.name)}</b>{!it.repeat && <em>{sit.label}</em>}</> : it.repeat ? t('r_' + it.repeat) : <span className="stt" style={sit.style}><i className="cdot" />{sit.label}</span>}</span>
     </div>
     <div className="fold-body">
       <Tick on={it.repeat ? false : done} onClick={() => toggle(it)} label={`${t('markDone')}: ${t.L(it.title)}`} />

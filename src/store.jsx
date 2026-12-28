@@ -23,10 +23,11 @@ export function Provider({ children, user, initial, initialBase }) {
   const [net, setNet] = useState('ok')
   const cur = useRef(db), base = useRef(initialBase || {}), busy = useRef(null), again = useRef(false), wait = useRef()
   cur.current = db
+  const [editing, setEditing] = useState(false)
   const [toast, setToast] = useState(null)
   const [ui, setUi] = useState({ item: null, modal: null })
   const timer = useRef()
-  const t = useMemo(() => make(db.lang), [db.lang])
+  const t = useMemo(() => make(db.lang, db.texts), [db.lang, db.texts])
   const say = useCallback((text, undo) => {
     clearTimeout(timer.current); setToast({ text, undo })
     timer.current = setTimeout(() => setToast(null), 6000)
@@ -97,6 +98,6 @@ export function Provider({ children, user, initial, initialBase }) {
   const go = id => { location.hash = id; scrollTo(0, 0) }
   const openItem = id => setUi(u => ({ ...u, item: id }))
   const modal = m => setUi(u => ({ ...u, modal: m }))
-  const v = { user, net, logout, db, live, up, t, say, trash, go, ui, openItem, modal, toast, setToast }
+  const v = { editing, setEditing, user, net, logout, db, live, up, t, say, trash, go, ui, openItem, modal, toast, setToast }
   return <Ctx.Provider value={v}>{children}</Ctx.Provider>
 }

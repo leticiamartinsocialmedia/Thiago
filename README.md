@@ -29,4 +29,5 @@ Falta: publicar, ligar o domínio e avisos com o site fechado.
 - Toda exclusão vai para a lixeira e pode ser desfeita.
 - Todo menu e toda demanda têm anotações, lembretes e anexos.
 - Calendário litúrgico calculado para o Brasil (`src/liturgy.js`).
-- Visual: preto, branco e cinza, cartões em forma de pasta, navegação em cápsula. O vermelho indica atraso e avisos.
+- Visual: preto, branco e cinza, cartões em forma de pasta, navegação em cápsula. Cores só nas situações (editáveis em Ajustes) e, em losango, no calendário litúrgico.
+- Tudo é editável no site: textos (Personalizar), menus e espaços (Gerenciar menus, com modelos), situações, cores e imagens (`src/custom.jsx`, `src/menus.jsx`).

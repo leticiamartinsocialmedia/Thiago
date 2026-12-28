@@ -1,0 +1,23 @@
+const T = {
+  home: ['Início', 'Home'], agenda: ['Agenda', 'Calendar'], hello: ['Olá', 'Hello'], search: ['Buscar demandas, notas e menus', 'Search tasks, notes and menus'], noResults: ['Nada encontrado', 'Nothing found'],
+  today: ['Hoje', 'Today'], late: ['Atrasadas', 'Overdue'], week: ['Próximos 7 dias', 'Next 7 days'], upcoming: ['Próximos prazos', 'Next deadlines'], seeAll: ['Ver agenda', 'Open calendar'], spaces: ['Seus espaços', 'Your spaces'],
+  openN: ['em aberto', 'open'], freeDay: ['Nada marcado para este dia.', 'Nothing planned for this day.'], newItem: ['Nova demanda', 'New task'], add: ['Adicionar', 'Add'], create: ['Criar', 'Create'], cancel: ['Cancelar', 'Cancel'], close: ['Fechar', 'Close'], save: ['Salvar', 'Save'],
+  title: ['Título', 'Title'], menu: ['Menu', 'Menu'], due: ['Prazo', 'Due date'], time: ['Hora', 'Time'], repeat: ['Repetir', 'Repeat'], r_: ['Não repete', 'Does not repeat'], r_daily: ['Todo dia', 'Every day'], r_weekly: ['Toda semana', 'Every week'], r_monthly: ['Todo mês', 'Every month'],
+  todo: ['A fazer', 'To do'], doing: ['Em andamento', 'In progress'], waiting: ['Aguardando', 'Waiting'], done: ['Concluída', 'Done'], status: ['Situação', 'Status'], urgent: ['Urgente', 'Urgent'], details: ['Detalhes', 'Details'], detailsPh: ['Escreva o que for importante sobre esta demanda', 'Write what matters about this task'],
+  fields: ['Campos', 'Fields'], addField: ['Novo campo', 'New field'], steps: ['Etapas', 'Steps'], addStep: ['Nova etapa', 'New step'], notes: ['Anotações', 'Notes'], addNote: ['Escreva uma anotação', 'Write a note'], reminders: ['Lembretes', 'Reminders'], addReminder: ['Lembrar de', 'Remind me to'], files: ['Anexos', 'Files'],
+  dropFiles: ['Escolher ou soltar arquivos aqui', 'Choose or drop files here'], fileLimit: ['Imagens, PDF, áudio e documentos de até 25 MB', 'Images, PDF, audio and documents up to 25 MB'], fileErr: ['Não foi possível guardar este arquivo', 'This file could not be stored'], tooBig: ['Arquivo acima de 25 MB', 'File over 25 MB'], open: ['Abrir', 'Open'],
+  tasks: ['Demandas', 'Tasks'], list: ['Lista', 'List'], board: ['Quadro', 'Board'], cal: ['Calendário', 'Calendar'], empty: ['Nenhuma demanda aqui ainda.', 'No tasks here yet.'], emptyX: ['Nada por aqui ainda.', 'Nothing here yet.'],
+  edit: ['Editar', 'Edit'], del: ['Excluir', 'Delete'], deleted: ['foi para a lixeira', 'moved to trash'], undo: ['Desfazer', 'Undo'], restore: ['Restaurar', 'Restore'], forever: ['Excluir de vez', 'Delete forever'], trash: ['Lixeira', 'Trash'], trashEmpty: ['A lixeira está vazia.', 'The trash is empty.'],
+  newMenu: ['Novo menu', 'New menu'], newSpace: ['Novo espaço', 'New space'], editMenu: ['Editar menu', 'Edit menu'], editSpace: ['Editar espaço', 'Edit space'], name: ['Nome', 'Name'], subtitle: ['Descrição curta', 'Short description'], defDays: ['Prazo padrão em dias', 'Default deadline in days'], defDaysHint: ['Deixe vazio para definir em cada demanda', 'Leave empty to set it on each task'], up: ['Mover para cima', 'Move up'], down: ['Mover para baixo', 'Move down'],
+  noDue: ['Sem prazo', 'No due date'], dDays: ['{n} dias', '{n} days'], tomorrow: ['Amanhã', 'Tomorrow'], yesterday: ['Ontem', 'Yesterday'], lateBy: ['{n} dias de atraso', '{n} days late'], defaultIn: ['Prazo padrão de {n} dias', 'Default deadline of {n} days'], manual: ['Prazo definido em cada demanda', 'Deadline set on each task'],
+  settings: ['Ajustes', 'Preferences'], yourName: ['Seu nome', 'Your name'], language: ['Idioma', 'Language'], notif: ['Avisos', 'Alerts'], all: ['Tudo', 'All'], noNotif: ['Tudo em dia.', 'All caught up.'], enable: ['Ativar avisos neste aparelho', 'Turn on alerts on this device'], exampleBar: ['As demandas atuais são exemplos.', 'The current tasks are examples.'], clearEx: ['Limpar exemplos', 'Clear examples'], cleared: ['Exemplos removidos', 'Examples removed'],
+  reviews: ['Programar revisões (1, 7 e 30 dias)', 'Schedule reviews (1, 7 and 30 days)'], review: ['Revisar', 'Review'], reviewsOk: ['3 revisões programadas', '3 reviews scheduled'], prev: ['Anterior', 'Previous'], next: ['Próximo', 'Next'], saveErr: ['Não foi possível salvar neste navegador', 'Could not save in this browser'], markDone: ['Marcar como concluída', 'Mark as done'], remove: ['Remover', 'Remove'],
+}
+export const make = lang => {
+  const i = lang === 'en' ? 1 : 0, loc = i ? 'en-US' : 'pt-BR'
+  const t = (k, v) => (T[k]?.[i] ?? k).replace('{n}', v)
+  t.L = x => x == null ? '' : typeof x === 'object' ? x[lang] ?? x.pt : String(x)
+  t.fmt = (d, o) => new Intl.DateTimeFormat(loc, o).format(d)
+  t.loc = loc
+  return t
+}

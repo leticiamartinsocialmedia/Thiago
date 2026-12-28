@@ -3,7 +3,7 @@ import { Home, CalendarDays, Search, Bell, Plus, Settings as Gear, ChevronLeft, 
 import { useApp } from './store.jsx'
 import { Seg, FolderCard, ICON, Tick, useToggle, dueText } from './ui.jsx'
 import { Notes, Reminders, Files } from './extras.jsx'
-import { Ed, TextModal, Profile, useImage, HomeBlocks, homeOf, EditBtn, EditBar, useStatuses, useSituation, Legend } from './custom.jsx'
+import { Ed, TextModal, Profile, useImage, CoverArt, HomeBlocks, homeOf, EditBtn, EditBar, useStatuses, useSituation, Legend } from './custom.jsx'
 import { NewMenu, NewSpace, ManageMenus } from './menus.jsx'
 import { NewItem, ItemSheet, EditMenu, EditSpace, Settings } from './sheets.jsx'
 import { today, add, parse, iso, occursOn, isDone, isLate, isDue, nextDate, diff } from './dates.js'
@@ -76,7 +76,7 @@ function HomePage() {
   const wk = open.filter(i => { const d = nextDate(i); return d && diff(d, today()) > 0 && diff(d, today()) <= 7 })
   return <main className={'home' + (on('panel') ? '' : ' solo')}>
     <div className="left">
-      <section className={'hero' + (cover ? ' pic' : '')}>{cover ? <img className="cover" src={cover.url} alt="" style={{ objectPosition: `50% ${cover.pos}%` }} /> : <Waves />}
+      <section className={'hero' + (cover ? ' pic' : '')}>{cover ? <CoverArt img={cover} /> : <Waves />}
         <div className="top"><div><p>{cap(t.fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
         <h1><Ed k="hello" />{(db.person || editing) && <>, <b><Ed col="me">{db.person}</Ed></b></>}!</h1></div></div>
         {on('stats') && <div className="stats">{[[td, 'today'], [late, 'late'], [wk, 'week']].map(([a, k]) => <button key={k} onClick={() => go('agenda')}><b>{a.length}</b><Ed k={k} />{k === 'late' && a.length > 0 && <i className="cdot" style={sit(a[0]).style} />}</button>)}</div>}

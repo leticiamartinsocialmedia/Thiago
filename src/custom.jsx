@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Trash2, ArrowUp, ArrowDown, Plus, Check, Pencil } from 'lucide-react'
 import { useApp, uid } from './store.jsx'
-import { Overlay } from './ui.jsx'
+import { Overlay, Seg } from './ui.jsx'
 import { putFile, getFile } from './files.js'
 import { TEXT_KEYS } from './i18n.js'
 import { isLate, isDone } from './dates.js'
@@ -69,7 +69,15 @@ export function useImage(owner) {
     let u, gone; getFile(f.id).then(b => { if (b && !gone) set({ id: f.id, url: u = URL.createObjectURL(b) }) }).catch(() => {})
     return () => { gone = true; u && URL.revokeObjectURL(u) }
   }, [f?.id, f?.up])
-  return f && img.id === f.id ? { url: img.url, pos: f.pos ?? 50 } : null
+  return f && img.id === f.id ? { url: img.url, pos: f.pos ?? 50, x: f.x ?? 85, fill: !!f.fill } : null
+}
+
+// Capa que aceita qualquer formato: a foto inteira por cima dela mesma desfocada, ou preenchendo com corte.
+export function CoverArt({ img }) {
+  const [r, set] = useState(0)
+  if (img.fill) return <div className="cover"><img className="full" src={img.url} alt="" style={{ objectPosition: `50% ${img.pos}%` }} /></div>
+  return <div className="cover"><img className="blur" src={img.url} alt="" />
+    <img className="whole" src={img.url} alt="" onLoad={e => set(e.target.naturalWidth / e.target.naturalHeight)} style={{ '--r': r || 1, '--x': img.x / 100, opacity: r ? 1 : 0 }} /></div>
 }
 
 // Reduz a foto antes de guardar: abre rápido no celular e ocupa pouco espaço.
@@ -98,10 +106,11 @@ export function ImageField({ owner, label, max = 1600, wide }) {
   }
   return <div className="imgf"><h3>{label}</h3>
     <button type="button" className={'pick' + (wide ? ' wide' : '')} disabled={busy} aria-label={`${t(f ? 'changeImg' : 'addImg')}: ${label}`} onClick={() => ref.current.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]) }}>
-      {img ? <img src={img.url} alt="" style={{ objectPosition: `50% ${img.pos}%` }} /> : <ImagePlus size={26} />}</button>
+      {img ? wide ? <CoverArt img={img} /> : <img src={img.url} alt="" /> : <ImagePlus size={26} />}</button>
     <div className="row"><button type="button" className="chip" disabled={busy} onClick={() => ref.current.click()}>{t(f ? 'changeImg' : 'addImg')}</button>
       {f && <button type="button" className="ghost" aria-label={`${t('remove')}: ${label}`} onClick={() => trash('files', f.id, label)}><Trash2 size={17} /></button>}</div>
-    {wide && f && <label>{t('imgPos')}<input id={'pos-' + owner} type="range" min="0" max="100" value={f.pos ?? 50} onChange={e => up(d => { d.files.find(x => x.id === f.id).pos = +e.target.value })} /></label>}
+    {wide && f && <Seg small label={t('imgFit')} value={f.fill ? 'fill' : 'fit'} onChange={v => up(d => { d.files.find(x => x.id === f.id).fill = v === 'fill' })} options={[{ id: 'fit', label: t('fitWhole') }, { id: 'fill', label: t('fitFill') }]} />}
+    {wide && f && <label>{t('imgPos')}<input id={'pos-' + owner} type="range" min="0" max="100" value={f.fill ? f.pos ?? 50 : f.x ?? 85} onChange={e => up(d => { const x = d.files.find(y => y.id === f.id); x[x.fill ? 'pos' : 'x'] = +e.target.value })} /></label>}
     <input ref={ref} type="file" accept="image/*" hidden onChange={e => { take(e.target.files[0]); e.target.value = '' }} /></div>
 }
 

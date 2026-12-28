@@ -94,3 +94,31 @@ small{font-size:14px;color:var(--mute)}.sub,.hint{color:var(--mute)}
 .line .tick{margin:0 -4px 0 0}.month .chip{flex:none}
 @media(max-width:760px){.form .seg.small{gap:1px;padding:4px}.form .seg.small button{padding:0 9px;font-size:14.5px}}
 @media(max-width:760px){.month>header h2{font-size:18px}.month>header .row{gap:5px}.month .chip{padding:0 12px}.month .round{width:44px;height:44px}}
+
+/* Respiro: margens da tela, espaço interno dos cartões e distância entre blocos */
+#root{padding-inline:clamp(28px,4vw,56px)}
+.bar{padding:24px 0 28px}.home{gap:32px}.left{gap:38px}.cal,.work{gap:28px}.folds{gap:20px}.spaces{gap:18px}
+.hero{padding:40px 42px 36px}.space{padding:22px}.panel{padding:32px 28px}.panel .strip{margin-inline:-6px}
+.month{padding:28px}.sheetlet{padding:32px}.sheetlet .month{padding:20px}.menus{padding:14px}
+.fold .tab{padding-left:18px}.where{padding-right:22px}.fold-body{padding:16px 24px 24px 20px;gap:12px}
+.sheet{padding:34px}.sheet .x{right:26px;top:26px}.veil.side{padding:20px}.fab{right:40px;bottom:40px}
+@media(max-width:1180px) and (min-width:941px){.home{gap:24px}}
+@media(max-width:760px){
+#root{padding:0 24px 210px}.bar{padding:20px 0 22px}.bar .row{gap:8px}.bar .round{width:44px;height:44px}.find{padding-left:15px}
+.left{gap:34px}.home,.cal,.work{gap:26px}.hero{padding:30px 26px 26px}.space{padding:22px}
+.spaces{margin:0 -24px;padding:4px 24px 16px;scroll-padding:24px;gap:14px}
+.panel{padding:28px 22px}.panel .strip{margin-inline:-10px}.strip .round{width:26px}.d{width:36px}
+.month{padding:22px 16px}.sheetlet{padding:26px 20px}.sheetlet .month{padding:16px 10px;margin-inline:-8px}
+.menus{margin-inline:-24px;padding:0 24px 12px;border-radius:0;background:none;box-shadow:none;gap:8px;scroll-padding:24px}.menus button{background:#fff;padding:9px 18px}.menus .plus{background:none;border:1.5px dashed #b4b4ba}
+.sheet,.side .sheet{padding:30px 24px 44px}.sheet .x{right:22px;top:22px}
+.nav{bottom:26px;max-width:calc(100vw - 48px)}.fab{right:24px;bottom:108px}.toast{bottom:108px;padding:0 24px}
+.bell .pop{position:fixed;top:84px;left:24px;right:24px;width:auto}.find .pop{width:calc(100vw - 48px)}
+}
+@media(max-width:380px){#root{padding-inline:20px}.spaces{margin-inline:-20px;padding-inline:20px}.menus{margin-inline:-20px;padding-inline:20px}.nav button{padding:0 11px}.bar .row{gap:5px}.sheetlet{padding-inline:16px}.month{padding-inline:12px}.panel{padding-inline:18px}.d{width:32px}}
+.fold{display:flex;flex-direction:column}.fold-body{flex:1}
+@media(max-width:760px){
+.veil.side{padding:0}.sheetlet .month{background:none;padding:0;margin:0}.sheetlet .month .cell{background:#ececee}
+.form .seg.small{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px}.form .seg.small button{font-size:16px}
+.fab.dup{display:none}/* a tela do menu já tem o botão "Nova demanda" */
+}
+.month>header .row{flex:none}

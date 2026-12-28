@@ -1,0 +1,30 @@
+/* Acabamento leve: carregado por último. Pesos, sombras, bordas e tons mais suaves. */
+:root{--bg:#f5f5f6;--ink:#29292c;--mute:#6c6c73;--soft:#f5f5f7;--fold:#fff;--back:#ececef;--line:#ececef;--red:#d9535c;
+--gloss:#2c2c30;--lift:0 3px 10px -5px #00000040;--sh:0 1px 2px #00000008,0 10px 28px -20px #0000002e}
+body{background:var(--bg);font-weight:400}
+h1{font-weight:560}h2{font-weight:590}h3{font-weight:580}strong{font-weight:580}
+.ink,.chip,.nav button,.menus button,.seg button,.tabs button,.link,.lang,.ghost,.danger,.form label,.drop,.editbar button,.toast button,.foot,.space.plus{font-weight:500}
+.chip{border:1px solid #d8d8dd}.space.plus,.drop,.pick{border:1.5px dashed #d0d0d6}.cell.now b{color:#bd3440}
+.ink{border-radius:15px}.seg{border-radius:18px}.seg button{border-radius:14px}
+/* barra de menus */
+.nav{background:#fff;border-width:4px;box-shadow:0 1px 2px #0000000a,0 10px 30px -18px #0000003d}.fab{box-shadow:0 0 0 4px #ffffffc0,0 10px 24px -12px #00000066}
+.bell>button i{font-weight:600;font-size:12px;line-height:18px;min-width:18px}
+/* resumo */
+.hero{background:#2c2c30;box-shadow:0 14px 34px -26px #00000070}.hero h1{font-weight:300}.hero h1 b{font-weight:600}.waves path{stroke-opacity:.08}
+.stats button{background:#ffffff1c;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:450}.stats b{font-weight:550}.hero .editbtn{border-color:#ffffff40;background:#ffffff12}
+/* espaços: todos claros, só o ícone marca */
+.space:first-child{background:var(--card);color:inherit}.space:first-child small{color:var(--mute)}.space:first-child .ic{background:var(--soft);color:var(--ink)}.space:first-child .go{background:var(--soft);color:inherit}.ic{background:var(--soft);color:var(--ink)}.space strong{font-weight:580}
+/* cartões */
+.fold{box-shadow:var(--sh)}.fold.dark{--f:#36363b}.fold.is-done{--f:#fafafb;background:#f0f0f2}.fold .open strong{font-weight:540}.where{color:var(--mute)}
+.due{border:1px solid #d4d4da;font-weight:530}.due.tint,.dark .due.tint{background:color-mix(in srgb,var(--c) 15%,#fff);border-color:transparent;color:color-mix(in srgb,var(--c) 48%,#1c1c1f)}
+.due.tint::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1.5px}
+i.cdot,.col h3 i.cdot,.seg i.cdot{width:9px;height:9px}.stt,.where em{font-weight:500}
+.tick span{width:24px;height:24px;border:1.5px solid #b9b9c1;border-radius:9px;background:none}.tick.on span{background:var(--gloss)}
+/* dia, linha do tempo e calendário */
+.d b{font-weight:560}.line li.dark{background:#36363b}.line strong{font-weight:560}.line li::before{width:11px;height:11px;left:-25px;top:23px;border-width:1.5px}.line li::after{width:1px;left:-19.5px;background:#dadae0}
+.cell b{font-weight:540}.cell.on{box-shadow:inset 0 0 0 1.5px var(--ink)}.cell span,.cell span.is-done{background:color-mix(in srgb,var(--c) 14%,#fff);box-shadow:inset 3px 0 0 var(--c)}
+.menus i,.seg i{font-weight:400}
+/* janelas */
+.veil{background:#1c1c1f59}.sheet{background:#fff}.sheet .x{background:var(--soft)}.form input,.form select,.form textarea,.rem input,.addline input,.models button{background-color:var(--soft)}.form input,.form select,.form textarea,.rem input,.addline input{border-width:1px}.form .big{font-weight:580;background:none}.note textarea{background:none}
+.toast>div,.editbar{background:#2c2c30;box-shadow:0 14px 34px -18px #0000008a}
+@media(max-width:760px){.menus .plus{border:1.5px dashed #d0d0d6}header.bar::before{background:#f5f5f6e6}.fab,.fab.dup{box-shadow:0 0 0 4px #fff,0 10px 30px -18px #0000003d}.hero.pic::after{background:linear-gradient(#0000 0,#0000 calc(var(--ph) - 70px),#1f1f23b8 calc(var(--ph) + 6px),#1f1f23e0)}.stats b{font-weight:550}.nav button span{font-weight:500}}

@@ -30,4 +30,5 @@ Falta: publicar, ligar o domínio e avisos com o site fechado.
 - Todo menu e toda demanda têm anotações, lembretes e anexos.
 - Calendário litúrgico calculado para o Brasil (`src/liturgy.js`).
 - Visual: preto, branco e cinza, cartões em forma de pasta, navegação em cápsula. Cores só nas situações (editáveis em Ajustes) e, em losango, no calendário litúrgico.
+- Estilos: `src/style.css` (base), `src/mobile.css` (até 760px) e `src/clean.css` (acabamento, por último).
 - Tudo é editável no site: textos (Personalizar), menus e espaços (Gerenciar menus, com modelos), situações, cores e imagens (`src/custom.jsx`, `src/menus.jsx`).

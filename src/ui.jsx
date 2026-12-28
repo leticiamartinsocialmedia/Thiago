@@ -37,7 +37,7 @@ export function Overlay({ onClose, label, kind = 'modal', children }) {
 export const Seg = ({ options, value, onChange, label, small }) =>
   <div className={'seg' + (small ? ' small' : '')} role="group" aria-label={label}>
     {options.map(o => <button key={o.id} className={value === o.id ? 'on' : ''} aria-pressed={value === o.id} style={o.color && { '--c': o.color }} aria-label={o.icon && !o.text ? o.label : undefined} onClick={() => onChange(o.id)}>
-      {o.color && <i className="cdot" />}{o.icon && <o.icon size={18} />}{o.text !== false && (o.text || (!o.icon && (o.k ? <Ed k={o.k} /> : o.label)))}{o.n > 0 && <i>{o.n}</i>}
+      {o.color && <i className="cdot" />}{o.icon && <o.icon size={18} />}{o.text !== false && (o.text || (!o.icon && (o.k ? <Ed k={o.k} /> : o.label)))}{o.hint && <span className="sm">{o.hint}</span>}{o.n > 0 && <i>{o.n}</i>}
     </button>)}
   </div>
 
@@ -64,7 +64,7 @@ export function dueText(t, it) {
   if (n === -1) return t('yesterday') + hour
   if (n < 0 && it.status !== 'done') return t('lateBy', -n)
   if (n > 0 && n <= 14) return t('dDays', n) + hour
-  return t.fmt(parse(d), { day: 'numeric', month: 'short', year: d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' })
+  return t.fmt(parse(d), { day: 'numeric', month: 'short', year: d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' }).replace(/ de /g, ' ')
 }
 
 // Cartão em formato de pasta.

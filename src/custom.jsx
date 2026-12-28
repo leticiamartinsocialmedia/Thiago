@@ -75,9 +75,11 @@ export function useImage(owner) {
 // Capa que aceita qualquer formato: a foto inteira por cima dela mesma desfocada, ou preenchendo com corte.
 export function CoverArt({ img }) {
   const [r, set] = useState(0)
-  if (img.fill) return <div className="cover"><img className="full" src={img.url} alt="" style={{ objectPosition: `50% ${img.pos}%` }} /></div>
+  // No celular a foto fica acima do texto; o bloco usa a proporção dela para reservar a altura.
+  const ratio = el => { const v = el.naturalWidth / el.naturalHeight; set(v); el.closest('.hero')?.style.setProperty('--r', v) }
+  if (img.fill) return <div className="cover"><img className="full" src={img.url} alt="" onLoad={e => ratio(e.target)} style={{ objectPosition: `50% ${img.pos}%` }} /></div>
   return <div className="cover"><img className="blur" src={img.url} alt="" />
-    <img className="whole" src={img.url} alt="" onLoad={e => set(e.target.naturalWidth / e.target.naturalHeight)} style={{ '--r': r || 1, '--x': img.x / 100, opacity: r ? 1 : 0 }} /></div>
+    <img className="whole" src={img.url} alt="" onLoad={e => ratio(e.target)} style={{ '--r': r || 1, '--x': img.x / 100, opacity: r ? 1 : 0 }} /></div>
 }
 
 // Reduz a foto antes de guardar: abre rápido no celular e ocupa pouco espaço.
@@ -153,5 +155,5 @@ export function AllTexts() {
   return <details className="texts"><summary>{t('allTexts')}</summary><div className="form">{TEXT_KEYS.map(k => <label key={k}>{t.base(k)}<input id={'t-' + k} value={mine[k] ?? t.base(k)} onChange={e => up(d => { const x = (d.texts ||= {})[d.lang] ||= {}; if (e.target.value === t.base(k)) delete x[k]; else x[k] = e.target.value })} /></label>)}</div></details>
 }
 
-export const EditBtn = () => { const { t, editing, setEditing } = useApp(); return <button className="chip editbtn" aria-pressed={editing} onClick={() => setEditing(!editing)}><Pencil size={16} />{t(editing ? 'finish' : 'customize')}</button> }
+export const EditBtn = () => { const { t, editing, setEditing } = useApp(); return <button className="chip editbtn" aria-label={t(editing ? 'finish' : 'customize')} aria-pressed={editing} onClick={() => setEditing(!editing)}><Pencil size={16} /><span>{t(editing ? 'finish' : 'customize')}</span></button> }
 export const EditBar = () => { const { t, editing, setEditing } = useApp(); return editing ? <div className="editbar" role="status"><span>{t('editTip')}</span><button onClick={() => setEditing(false)}>{t('finish')}</button></div> : null }

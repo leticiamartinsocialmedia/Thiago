@@ -13,15 +13,15 @@ Nome e local de trabalho iniciais são opcionais e ficam em `.env.local` (fora d
 
 ## Login e banco de dados
 
-1. Crie um projeto no Supabase e rode `supabase/migrations/0001_inicial.sql`.
-2. Em Authentication, desative novos cadastros e crie a conta de quem vai usar.
-3. Defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` (chave publicável, nunca a secreta) no `.env.local` e na hospedagem.
+O banco fica no projeto da organização "Organizador" no Supabase (estrutura em `supabase/migrations/`).
+O endereço e a chave publicável estão em `.env.production`. A chave secreta nunca entra no repositório.
+Contas são criadas em Authentication, com novos cadastros desativados.
 
-Sem essas variáveis o site abre em modo prévia, com os dados só no navegador.
+`npm run dev` e a prévia não usam o banco: abrem com os dados só no navegador.
 Cada conta só acessa os próprios registros e anexos (regras RLS na migração).
 O site funciona sem internet e envia as mudanças ao reconectar. Se dois aparelhos editarem o mesmo registro, vale a última versão enviada.
 
-Falta: criar o projeto no Supabase, publicar, ligar o domínio e avisos com o site fechado.
+Falta: publicar, ligar o domínio e avisos com o site fechado.
 
 ## Decisões
 

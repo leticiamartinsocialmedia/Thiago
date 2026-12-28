@@ -11,10 +11,17 @@ Organizador com três espaços (Trabalho, Estudos e Igreja), em português e ing
 
 Nome e local de trabalho iniciais são opcionais e ficam em `.env.local` (fora do git): `VITE_PERSON`, `VITE_WORK_PT`, `VITE_WORK_EN`.
 
-## Estado atual
+## Login e banco de dados
 
-Primeira versão navegável. Os dados ficam só no navegador (localStorage e IndexedDB).
-Falta: login, banco de dados online, sincronização entre aparelhos, avisos com o site fechado e domínio próprio.
+1. Crie um projeto no Supabase e rode `supabase/migrations/0001_inicial.sql`.
+2. Em Authentication, desative novos cadastros e crie a conta de quem vai usar.
+3. Defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` (chave publicável, nunca a secreta) no `.env.local` e na hospedagem.
+
+Sem essas variáveis o site abre em modo prévia, com os dados só no navegador.
+Cada conta só acessa os próprios registros e anexos (regras RLS na migração).
+O site funciona sem internet e envia as mudanças ao reconectar. Se dois aparelhos editarem o mesmo registro, vale a última versão enviada.
+
+Falta: criar o projeto no Supabase, publicar, ligar o domínio e avisos com o site fechado.
 
 ## Decisões
 

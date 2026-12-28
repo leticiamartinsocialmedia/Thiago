@@ -16,7 +16,7 @@ const isOpen = i => !!i.repeat || i.status !== 'done'
 const byDate = (a, b) => (nextDate(a) || '9').localeCompare(nextDate(b) || '9') || (a.time || '99').localeCompare(b.time || '99')
 const cap = s => s[0].toUpperCase() + s.slice(1)
 
-const Waves = () => <svg className="waves" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+export const Waves = () => <svg className="waves" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   {Array.from({ length: 22 }, (_, i) => <path key={i} d={`M-20 ${190 + i * 5} C 140 ${230 - i * 9}, 250 ${30 + i * 11}, 420 ${130 + i * 3} S 640 ${-30 + i * 13}, 830 ${60 + i * 8}`} />)}</svg>
 
 function Strip({ day, set }) {

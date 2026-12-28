@@ -122,3 +122,6 @@ small{font-size:14px;color:var(--mute)}.sub,.hint{color:var(--mute)}
 .fab.dup{display:none}/* a tela do menu já tem o botão "Nova demanda" */
 }
 .month>header .row{flex:none}
+
+.login{max-width:480px;margin:max(28px,9vh) auto 0;background:var(--card);border-radius:36px;box-shadow:var(--sh);overflow:hidden}.login .hero{border-radius:36px;min-height:230px;display:flex;align-items:end}.login .hero h1{font-size:34px;font-weight:650;margin:0;max-width:300px}.login .lang{position:absolute;top:24px;right:24px;color:var(--ink)}.login .form{padding:32px}.login .form p:empty{display:none}
+@media(max-width:760px){.login .form{padding:28px 24px}}

@@ -1,4 +1,6 @@
-// Conteúdo dos anexos no IndexedDB do navegador (provisório, até ligar o banco online).
+import { cloud, download, removeFile } from './cloud.js'
+
+// Conteúdo dos anexos: cópia no IndexedDB do navegador e, com login, também na conta.
 const open = () => new Promise((ok, no) => {
   const r = indexedDB.open('organizador', 1)
   r.onupgradeneeded = () => r.result.createObjectStore('files')
@@ -13,5 +15,14 @@ const run = async (mode, fn) => {
   })
 }
 export const putFile = (id, blob) => run('readwrite', s => s.put(blob, id))
-export const getFile = id => run('readonly', s => s.get(id))
-export const delFile = id => run('readwrite', s => s.delete(id))
+export const localFile = id => run('readonly', s => s.get(id))
+export const clearFiles = () => run('readwrite', s => s.clear())
+export async function getFile(id) {
+  const here = await localFile(id).catch(() => null)
+  if (here || !cloud) return here
+  const blob = await download(id); putFile(id, blob).catch(() => {}); return blob
+}
+export async function delFile(id) {
+  await run('readwrite', s => s.delete(id)).catch(() => {})
+  if (cloud) await removeFile(id)
+}

@@ -49,7 +49,7 @@ function FileRow({ f }) {
   useEffect(() => {
     let u, gone; getFile(f.id).then(b => { if (b && !gone) set(u = URL.createObjectURL(b)) }).catch(() => {})
     return () => { gone = true; u && URL.revokeObjectURL(u) }
-  }, [f.id])
+  }, [f.id, f.up])
   const img = f.type.startsWith('image/') && f.type !== 'image/svg+xml'
   return <li>
     <div className="thumb">{img && url ? <img src={url} alt="" /> : <FileText size={26} />}</div>
@@ -66,7 +66,7 @@ export function Files({ owner }) {
     for (const f of [...fs]) {
       if (f.size > 25 * 1048576) { say(`${t('tooBig')}: ${f.name}`); continue }
       const id = uid()
-      try { await putFile(id, f); up(d => { d.files.push({ id, owner, name: f.name, type: f.type || '', size: f.size, at: Date.now() }) }) }
+      try { await putFile(id, f); up(d => { d.files.push({ id, owner, name: f.name, type: f.type || '', size: f.size, at: Date.now(), up: false }) }) }
       catch { say(t('fileErr')) }
     }
   }

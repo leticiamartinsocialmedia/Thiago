@@ -122,7 +122,7 @@ export function AskName({ kind, space }) {
 }
 
 export function Settings() {
-  const { db, up, t, modal } = useApp()
+  const { db, up, t, modal, user, net, logout } = useApp()
   const gone = ['spaces', 'menus', 'items', 'notes', 'reminders', 'files'].flatMap(c => db[c].filter(x => x.deleted).map(x => ({ c, x }))).sort((a, b) => b.x.deleted - a.x.deleted)
   const canAsk = 'Notification' in window && Notification.permission === 'default' && window.self === window.top
   // Excluir de vez também remove tudo o que pertence ao item.
@@ -139,6 +139,7 @@ export function Settings() {
     <label>{t('yourName')}<input id="person" value={db.person} onChange={e => up(d => { d.person = e.target.value })} /></label>
     <div><h3>{t('language')}</h3><Seg small label={t('language')} value={db.lang} onChange={v => up(d => { d.lang = v })} options={[{ id: 'pt', label: 'Português' }, { id: 'en', label: 'English' }]} /></div>
     {canAsk && <button className="chip" onClick={() => Notification.requestPermission()}>{t('enable')}</button>}
+    {user && <section><h3>{t('account')}</h3><div className="gone"><span>{t('net_' + net)}</span><button className="chip" onClick={logout}>{t('logout')}</button></div></section>}
     <section><h3>{t('trash')}</h3>{!gone.length && <p className="hint">{t('trashEmpty')}</p>}
       {gone.map(({ c, x }) => <div className="gone" key={x.id}><span>{t.L(x.name || x.title || x.text)}</span>
         <button className="chip" onClick={() => up(d => { delete d[c].find(y => y.id === x.id).deleted })}>{t('restore')}</button>

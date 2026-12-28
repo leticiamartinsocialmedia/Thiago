@@ -15,6 +15,7 @@ export function seed() {
     M('mestrado', 'estudos', 'Mestrado', "Master's", null, [f('etapa', 'Etapa', 'Stage'), f('orientacao', 'Orientação', 'Advisor')], { hint: n('Leituras, orientação, capítulos e defesa', 'Readings, advising, chapters and defense') }),
     M('pos', 'estudos', 'Pós-graduação', 'Specialization', null, [f('modulo', 'Módulo', 'Module'), f('nota', 'Nota', 'Grade')], { hint: n('Módulos, entregas e TCC', 'Modules, assignments and final paper') }),
     M('concurso', 'estudos', 'Concurso', 'Civil Service Exam', null, [f('materia', 'Matéria', 'Subject'), f('questoes', 'Questões feitas', 'Questions done'), f('acertos', 'Acertos (%)', 'Correct (%)')], { hint: n('Ciclo por matéria, com revisões em 1, 7 e 30 dias', 'Subject cycle with reviews at 1, 7 and 30 days'), reviews: true }),
+    M('calendario', 'igreja', 'Calendário católico', 'Catholic calendar', null, [], { layout: 'blocks', blocks: [{ id: 'cal-1', type: 'church', title: '', dates: [] }] }),
     M('escala', 'igreja', 'Escala de Ministérios', 'Ministry Schedule', null, [f('celebracao', 'Celebração', 'Celebration'), f('funcao', 'Função', 'Role'), f('pessoas', 'Pessoas escaladas', 'People scheduled')], { view: 'cal' }),
     M('repertorio', 'igreja', 'Repertório', 'Repertoire', null, [f('momento', 'Momento da missa', 'Moment of the Mass'), f('tom', 'Tom', 'Key'), f('link', 'Link da música', 'Song link')]),
     M('ensaios', 'igreja', 'Ensaios', 'Rehearsals', 7, [f('local', 'Local', 'Place')]),

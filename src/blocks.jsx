@@ -1,27 +1,35 @@
 // Páginas montadas com blocos: cada menu com layout 'blocks' guarda os blocos (e o conteúdo) no próprio registro.
 import { useLayoutEffect, useRef, useState } from 'react'
-import { AlignLeft, ListChecks, FileText, Table2, Link2, ClipboardList, StickyNote, Bell, Paperclip, ArrowUp, ArrowDown, Trash2, Plus, X, ExternalLink, LayoutGrid, Columns2, Square } from 'lucide-react'
+import { AlignLeft, ListChecks, FileText, Table2, Link2, ClipboardList, StickyNote, Bell, Paperclip, ArrowUp, ArrowDown, Trash2, Plus, X, ExternalLink, LayoutGrid, Columns2, Square, ArrowLeftRight, ChartPie, Target, TrendingUp, Church } from 'lucide-react'
 import { useApp, uid } from './store.jsx'
 import { Tick, Overlay } from './ui.jsx'
 import { Notes, Reminders, Files } from './extras.jsx'
+import { Finance, FIN } from './finance.jsx'
+import { ChurchCal } from './church.jsx'
 
-export const BLOCKS = { text: AlignLeft, checks: ListChecks, report: FileText, table: Table2, links: Link2, tasks: ClipboardList, notes: StickyNote, reminders: Bell, files: Paperclip }
+export const BLOCKS = { text: AlignLeft, checks: ListChecks, report: FileText, table: Table2, links: Link2, tasks: ClipboardList, notes: StickyNote, reminders: Bell, files: Paperclip, cash: ArrowLeftRight, budget: ChartPie, goals: Target, invest: TrendingUp, church: Church }
 // Estes usam os dados do próprio menu, então só cabe um de cada por página.
-const ONE = new Set(['tasks', 'notes', 'reminders', 'files'])
+const ONE = new Set(['tasks', 'notes', 'reminders', 'files', 'church'])
 export const hasTasks = m => m.layout !== 'blocks' || m.blocks.some(b => b.type === 'tasks')
-export const blockText = m => m.layout !== 'blocks' ? [] : m.blocks.flatMap(b => [b.title, b.text, ...(b.items || []).map(x => x.text), ...(b.sections || []).flatMap(x => [x.h, x.text]), ...(b.rows || []).flatMap(r => Object.values(r.c)), ...(b.links || []).flatMap(x => [x.name, x.url])]).filter(Boolean)
+export const blockText = m => m.layout !== 'blocks' ? [] : m.blocks.flatMap(b => [b.title, b.text, ...(b.items || []).map(x => x.text), ...(b.sections || []).flatMap(x => [x.h, x.text]), ...(b.rows || []).flatMap(r => Object.values(r.c)), ...(b.links || []).flatMap(x => [x.name, x.url]), ...[...(b.moves || []), ...(b.cats || []), ...(b.goals || []), ...(b.assets || []), ...(b.dates || [])].flatMap(x => [x.name, x.desc, x.cat, x.place])]).filter(Boolean)
 
-export function newBlock(type, t, title = '') {
+// `seed`: itens iniciais do modelo (itens, seções, colunas, categorias ou metas).
+export function newBlock(type, t, title = '', seed = null) {
   const b = { id: uid(), type, title }
   if (type === 'text') b.text = ''
-  if (type === 'checks') b.items = []
-  if (type === 'report') b.sections = ['secA', 'secB', 'secC'].map(k => ({ id: uid(), h: t(k), text: '' }))
-  if (type === 'table') { b.cols = [1, 2, 3].map(n => ({ id: uid(), name: `${t('column')} ${n}` })); b.rows = [1, 2].map(() => ({ id: uid(), c: {} })) }
+  if (type === 'checks') b.items = (seed || []).map(text => ({ id: uid(), text, done: false }))
+  if (type === 'cash') b.moves = []
+  if (type === 'budget') b.cats = (seed || []).map(name => ({ id: uid(), name, limit: 0 }))
+  if (type === 'goals') b.goals = (seed || []).map(name => ({ id: uid(), name, target: 0, saved: 0, due: '' }))
+  if (type === 'invest') b.assets = []
+  if (type === 'church') b.dates = []
+  if (type === 'report') b.sections = (seed || ['secA', 'secB', 'secC'].map(k => t(k))).map(h => ({ id: uid(), h, text: '' }))
+  if (type === 'table') { b.cols = (seed || [1, 2, 3].map(n => `${t('column')} ${n}`)).map(name => ({ id: uid(), name })); b.rows = [1, 2].map(() => ({ id: uid(), c: {} })) }
   if (type === 'links') b.links = []
   return b
 }
 // Modelo: fica a estrutura (títulos, seções, itens, colunas), sai o conteúdo escrito.
-const emptied = b => ({ ...structuredClone(b), ...(b.type === 'text' && { text: '' }), ...(b.items && { items: b.items.map(x => ({ ...x, done: false })) }), ...(b.sections && { sections: b.sections.map(x => ({ ...x, text: '' })) }), ...(b.rows && { rows: b.rows.map(r => ({ id: r.id, c: {} })) }), ...(b.links && { links: [] }) })
+const emptied = b => ({ ...structuredClone(b), ...(b.type === 'text' && { text: '' }), ...(b.items && { items: b.items.map(x => ({ ...x, done: false })) }), ...(b.sections && { sections: b.sections.map(x => ({ ...x, text: '' })) }), ...(b.rows && { rows: b.rows.map(r => ({ id: r.id, c: {} })) }), ...(b.links && { links: [] }), ...(b.moves && { moves: [] }), ...(b.goals && { goals: b.goals.map(g => ({ ...g, saved: 0 })) }), ...(b.assets && { assets: [] }) })
 export const asModel = (m, name) => ({ id: uid(), name, days: m.days ?? null, view: m.view || 'list', fields: structuredClone(m.fields || []), hide: m.hide, layout: m.layout, blocks: m.blocks?.map(emptied) })
 export const fromModel = (k, space) => ({ ...structuredClone(k), id: 'x' + uid(), space, ...(k.blocks && { blocks: k.blocks.map(b => ({ ...structuredClone(b), id: uid() })) }) })
 
@@ -59,6 +67,8 @@ function Body({ b, E, menu, tasks }) {
   if (b.type === 'links') return <div className="stack">{b.links.map(l => <div key={l.id} className="ck lk"><input value={l.name} aria-label={t('name')} onChange={e => E(x => { x.links.find(z => z.id === l.id).name = e.target.value })} /><input value={l.url} aria-label="Link" inputMode="url" onChange={e => E(x => { x.links.find(z => z.id === l.id).url = e.target.value })} />
       {safe(l.url) && <a className="ghost" href={safe(l.url)} target="_blank" rel="noopener noreferrer" aria-label={`${t('open')}: ${l.name}`}><ExternalLink size={17} /></a>}<Del label={`${t('remove')}: ${l.name}`} onClick={() => rm('links', l)} /></div>)}
     <Add label={t('addLink')} onAdd={v => E(x => { x.links.push({ id: uid(), name: v.replace(/^https?:\/\/(www\.)?/, '').split('/')[0], url: v }) })} /></div>
+  if (FIN.has(b.type)) return <Finance b={b} E={E} menu={menu} />
+  if (b.type === 'church') return <ChurchCal b={b} E={E} />
   if (b.type === 'tasks') return tasks
   if (b.type === 'notes') return <Notes owner={menu.id} />
   if (b.type === 'reminders') return <Reminders owner={menu.id} />
@@ -74,7 +84,7 @@ export function BlockPage({ menu, tasks }) {
   const { t, up, say } = useApp(), [org, setOrg] = useState(false), [pick, setPick] = useState(false)
   const M = fn => up(d => fn(d.menus.find(x => x.id === menu.id)))
   const move = (i, n) => M(m => { [m.blocks[i], m.blocks[i + n]] = [m.blocks[i + n], m.blocks[i]] })
-  return <><div className="blks">{menu.blocks.map((b, i) => { const I = BLOCKS[b.type], nm = b.title || t('b_' + b.type)
+  return <><div className="blks">{menu.blocks.map((b, i) => { const I = BLOCKS[b.type] || Square, nm = b.title || t('b_' + b.type)
     return <section key={b.id} className={'blk' + (b.half ? ' half' : '')} aria-label={nm}><header><I size={18} /><input value={b.title} placeholder={t('b_' + b.type)} aria-label={t('blockTitle')} onChange={e => M(m => { m.blocks[i].title = e.target.value })} /></header>
       {org && <div className="row wrap orgbar"><button className="ghost" aria-label={`${t('up')}: ${nm}`} disabled={!i} onClick={() => move(i, -1)}><ArrowUp size={18} /></button><button className="ghost" aria-label={`${t('down')}: ${nm}`} disabled={i === menu.blocks.length - 1} onClick={() => move(i, 1)}><ArrowDown size={18} /></button>
         <button className="ghost half-btn" onClick={() => M(m => { m.blocks[i].half = !b.half })}>{b.half ? <Square size={16} /> : <Columns2 size={16} />}{t(b.half ? 'full' : 'half')}</button>

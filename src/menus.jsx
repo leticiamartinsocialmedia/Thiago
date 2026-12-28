@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { ArrowUp, ArrowDown, Copy, Pencil, Plus, Trash2, ChevronLeft, X } from 'lucide-react'
 import { useApp, uid } from './store.jsx'
-import { Overlay, ICON } from './ui.jsx'
+import { Overlay, ICON, Seg, Tick } from './ui.jsx'
+import { BLOCKS, Palette, newBlock, asModel, fromModel } from './blocks.jsx'
 
 // [nome pt, nome en, prazo padrão em dias ou null, visualização, campos pt|en, extras]
 const M = {
@@ -41,13 +42,40 @@ const build = (key, space, i) => {
   return { id: 'x' + uid(), space, name: [pt, en][i], days, view, fields: fields.map(f => ({ id: uid(), name: f.split('|')[i] })), ...more }
 }
 
+// Páginas prontas: [pt, en, blocos com título opcional pt|en]
+const PAGES = [
+  ['Só texto', 'Text only', ['text']], ['Só checklist', 'Checklist only', ['checks']], ['Relatório completo', 'Full report', ['report', 'table:Dados|Data', 'files']],
+  ['Ata de reunião', 'Meeting minutes', ['text:Participantes e pauta|Attendees and agenda', 'report:Discussão|Discussion', 'checks:Encaminhamentos|Next steps']],
+  ['Projeto completo', 'Full project', ['text:Objetivo|Goal', 'tasks', 'checks:Etapas|Steps', 'links', 'files']], ['Diário', 'Journal', ['notes', 'reminders']],
+]
+const page = (p, t, i) => p[2].map(x => { const [k, n] = x.split(':'); return newBlock(k, t, n ? n.split('|')[i] : '') })
+const Tabs = ({ v, set }) => { const { t } = useApp(); return <Seg label={t('models')} value={v} onChange={set} options={[{ id: 'models', label: t('models') }, { id: 'own', label: t('own') }]} /> }
+
 export function NewMenu({ space: s0 }) {
-  const { live, up, t, modal, go, db } = useApp(), i = db.lang === 'en' ? 1 : 0
-  const [m, set] = useState(null), [field, setField] = useState('')
-  const start = key => set(key ? build(key, s0 || live.spaces[0]?.id, i) : { id: 'x' + uid(), space: s0 || live.spaces[0]?.id, name: '', days: null, view: 'list', fields: [] })
+  const { live, up, t, modal, go, db, say } = useApp(), i = db.lang === 'en' ? 1 : 0, sp = s0 || live.spaces[0]?.id
+  const [tab, setTab] = useState('models'), [m, set] = useState(null), [field, setField] = useState('')
+  const [own, setOwn] = useState({ name: '', space: sp, blocks: [], keep: false, base: null })
+  const start = key => set(build(key, sp, i))
   const addField = () => { if (field.trim()) { set({ ...m, fields: [...m.fields, { id: uid(), name: field.trim() }] }); setField('') } }
-  if (!m) return <Overlay onClose={() => modal(null)} label={t('newMenu')}><div className="form"><h2>{t('newMenu')}</h2><p className="hint">{t('pickModel')}</p>
-    <button className="ink wide" onClick={() => start()}><Plus size={18} />{t('blank')}</button>
+  const compose = (name, blocks, base = null) => { setOwn({ ...own, name, blocks, base }); setTab('own') }
+  // modelo próprio em abas (sem blocos) abre no formulário comum; com blocos, no montador
+  const mine = k => k.layout === 'blocks' ? compose(k.name, fromModel(k, sp).blocks, k) : set(fromModel(k, sp))
+  const make = e => { e.preventDefault(); if (!own.name.trim() || !own.blocks.length || !own.space) return
+    const x = { id: 'x' + uid(), space: own.space, name: own.name.trim(), days: own.base?.days ?? null, view: own.base?.view || 'list', fields: structuredClone(own.base?.fields || []), hide: own.base?.hide, layout: 'blocks', blocks: own.blocks }
+    up(d => { d.menus.push(x); if (own.keep) (d.models ||= []).push(asModel(x, x.name)) }); modal(null); go(x.id) }
+  const B = fn => setOwn({ ...own, blocks: fn([...own.blocks]) }), swap = (a, k, n) => { [a[k], a[k + n]] = [a[k + n], a[k]]; return a }
+  if (!m && tab === 'own') return <Overlay onClose={() => modal(null)} label={t('newMenu')}><form className="form" onSubmit={make}><h2>{t('newMenu')}</h2><Tabs v={tab} set={setTab} />
+    <div className="two even"><label>{t('name')}<input id="own-name" value={own.name} onChange={e => setOwn({ ...own, name: e.target.value })} /></label>
+      <label>{t('space')}<select id="own-space" value={own.space} onChange={e => setOwn({ ...own, space: e.target.value })}>{live.spaces.map(s => <option key={s.id} value={s.id}>{t.L(s.name)}</option>)}</select></label></div>
+    {own.blocks.length > 0 && <section><h3>{t('yourPage')}</h3>{own.blocks.map((b, k) => { const I = BLOCKS[b.type], n = b.title || t('b_' + b.type); return <div className="step ownb" key={b.id}><I size={18} /><input value={b.title} placeholder={t('b_' + b.type)} aria-label={`${t('blockTitle')} ${k + 1}`} onChange={e => B(a => { a[k] = { ...b, title: e.target.value }; return a })} />
+      <button type="button" className="ghost" aria-label={`${t('up')}: ${n}`} disabled={!k} onClick={() => B(a => swap(a, k, -1))}><ArrowUp size={17} /></button><button type="button" className="ghost" aria-label={`${t('down')}: ${n}`} disabled={k === own.blocks.length - 1} onClick={() => B(a => swap(a, k, 1))}><ArrowDown size={17} /></button>
+      <button type="button" className="ghost" aria-label={`${t('remove')}: ${n}`} onClick={() => B(a => a.filter(x => x.id !== b.id))}><X size={17} /></button></div> })}</section>}
+    <section><h3>{t('addBlock')}</h3><p className="hint small">{t('ownHint')}</p><Palette blocks={own.blocks} onAdd={k => B(a => [...a, newBlock(k, t)])} /></section>
+    <div className="dock"><div className="keep"><Tick on={own.keep} label={t('saveModel')} onClick={() => setOwn({ ...own, keep: !own.keep })} /><span onClick={() => setOwn({ ...own, keep: !own.keep })}>{t('saveModel')}</span></div><button className="ink" disabled={!own.name.trim() || !own.blocks.length}>{t('createMenu')}</button></div></form></Overlay>
+  if (!m) return <Overlay onClose={() => modal(null)} label={t('newMenu')}><div className="form"><h2>{t('newMenu')}</h2><Tabs v={tab} set={setTab} />
+    {db.models?.length > 0 && <section><h3>{t('myModels')}</h3><div className="models">{db.models.map(k => <div className="mine" key={k.id}><button onClick={() => mine(k)}><strong>{k.name}</strong><small>{k.layout === 'blocks' ? k.blocks.map(b => b.title || t('b_' + b.type)).join(', ') : k.fields.map(f => t.L(f.name)).join(', ') || t('layTabs')}</small></button>
+      <button className="ghost" aria-label={`${t('del')}: ${k.name}`} onClick={() => { const old = db.models; up(d => { d.models = d.models.filter(x => x.id !== k.id) }); say(`${t('removed')}: ${k.name}`, () => up(d => { d.models = old })) }}><Trash2 size={16} /></button></div>)}</div></section>}
+    <section><h3>{t('readyPages')}</h3><div className="models">{PAGES.map(p => <button key={p[0]} onClick={() => compose(p[i], page(p, t, i))}><strong>{p[i]}</strong><small>{p[2].map(x => { const [k, n] = x.split(':'); return n ? n.split('|')[i] : t('b_' + k) }).join(', ')}</small></button>)}</div></section>
     {GROUPS.map(g => <section key={g[0]}><h3>{g[i]}</h3><div className="models">{g[2].map(k => <button key={k} onClick={() => start(k)}><strong>{M[k][i]}</strong><small>{M[k][4].map(f => f.split('|')[i]).join(', ')}</small></button>)}</div></section>)}</div></Overlay>
   return <Overlay onClose={() => modal(null)} label={t('newMenu')}><form className="form" onSubmit={e => { e.preventDefault(); if (!m.name.trim() || !m.space) return; const extra = field.trim() ? [{ id: uid(), name: field.trim() }] : []; up(d => { d.menus.push({ ...m, name: m.name.trim(), fields: [...m.fields, ...extra].filter(f => f.name.trim()) }) }); modal(null); go(m.id) }}>
     <button type="button" className="link back" onClick={() => set(null)}><ChevronLeft size={18} />{t('models')}</button>
@@ -62,11 +90,18 @@ export function NewMenu({ space: s0 }) {
 }
 
 export function NewSpace() {
-  const { up, t, modal, go, db } = useApp(), i = db.lang === 'en' ? 1 : 0, [v, set] = useState('')
-  const make = (name, icon, keys) => { const id = 'x' + uid(); up(d => { d.spaces.push({ id, name, sub: '', icon }); keys.forEach(k => d.menus.push(build(k, id, i))) }); modal(null); go(id) }
-  return <Overlay onClose={() => modal(null)} label={t('newSpace')}><div className="form"><h2>{t('newSpace')}</h2>
-    <form className="addline" onSubmit={e => { e.preventDefault(); v.trim() && make(v.trim(), 'folder', []) }}><input id="ask-name" value={v} placeholder={t('blankName')} aria-label={t('blankName')} onChange={e => set(e.target.value)} /><button className="ink" disabled={!v.trim()}>{t('create')}</button></form>
-    <section><h3>{t('models')}</h3><div className="models">{SPACES.map(s => { const I = ICON[s[2]]; return <button key={s[0]} onClick={() => make(s[i], s[2], s[3])}><I size={22} /><strong>{s[i]}</strong><small>{s[3].map(k => M[k][i]).join(', ')}</small></button> })}</div></section></div></Overlay>
+  const { up, t, modal, go, db } = useApp(), i = db.lang === 'en' ? 1 : 0, [tab, setTab] = useState('models'), [v, set] = useState({ name: '', icon: 'folder', menus: [] })
+  const make = (name, icon, fns) => { const id = 'x' + uid(); up(d => { d.spaces.push({ id, name, sub: '', icon }); fns.forEach(f => d.menus.push(f(id))) }); modal(null); go(id) }
+  const opts = [...(db.models || []).map(k => ({ id: 'my:' + k.id, n: k.name, f: s => fromModel(k, s) })),
+    ...PAGES.map(p => ({ id: 'pg:' + p[0], n: p[i], f: s => ({ id: 'x' + uid(), space: s, name: p[i], days: null, view: 'list', fields: [], layout: 'blocks', blocks: page(p, t, i) }) })),
+    ...Object.keys(M).map(k => ({ id: k, n: M[k][i], f: s => build(k, s, i) }))]
+  if (tab === 'own') return <Overlay onClose={() => modal(null)} label={t('newSpace')}><form className="form" onSubmit={e => { e.preventDefault(); v.name.trim() && make(v.name.trim(), v.icon, v.menus.map(id => opts.find(o => o.id === id).f)) }}><h2>{t('newSpace')}</h2><Tabs v={tab} set={setTab} />
+    <label>{t('name')}<input id="ask-name" value={v.name} onChange={e => set({ ...v, name: e.target.value })} /></label>
+    <section><h3>{t('icon')}</h3><div className="row wrap">{Object.entries(ICON).map(([k, I]) => <button type="button" key={k} className={'round soft' + (v.icon === k ? ' sel' : '')} aria-label={`${t('icon')} ${k}`} aria-pressed={v.icon === k} onClick={() => set({ ...v, icon: k })}><I size={20} /></button>)}</div></section>
+    <section><h3>{t('whichMenus')}</h3><div className="row wrap">{opts.map(o => { const on = v.menus.includes(o.id); return <button type="button" key={o.id} className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => set({ ...v, menus: on ? v.menus.filter(x => x !== o.id) : [...v.menus, o.id] })}>{o.n}</button> })}</div></section>
+    <div className="dock"><button className="ink" disabled={!v.name.trim()}>{t('createSpace')}</button></div></form></Overlay>
+  return <Overlay onClose={() => modal(null)} label={t('newSpace')}><div className="form"><h2>{t('newSpace')}</h2><Tabs v={tab} set={setTab} />
+    <section><div className="models">{SPACES.map(s => { const I = ICON[s[2]]; return <button key={s[0]} onClick={() => make(s[i], s[2], s[3].map(k => x => build(k, x, i)))}><I size={22} /><strong>{s[i]}</strong><small>{s[3].map(k => M[k][i]).join(', ')}</small></button> })}</div></section></div></Overlay>
 }
 
 export function ManageMenus() {

@@ -7,7 +7,7 @@ export const stable = v => JSON.stringify(v, (_, x) => x && typeof x === 'object
 const print = r => stable({ col: r.col, pos: r.pos, data: r.data })
 
 export function toRows(db) {
-  const rows = [{ id: 'settings', col: 'settings', pos: 0, data: { lang: db.lang, person: db.person, texts: db.texts, statuses: db.statuses, home: db.home, colors: db.colors } }]
+  const rows = [{ id: 'settings', col: 'settings', pos: 0, data: { lang: db.lang, person: db.person, texts: db.texts, statuses: db.statuses, home: db.home, colors: db.colors, models: db.models } }]
   for (const col of COLS) db[col].forEach((data, i) => rows.push({ id: data.id, col, pos: ORDERED.has(col) ? i : 0, data }))
   return rows
 }

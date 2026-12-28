@@ -42,7 +42,7 @@ export const Seg = ({ options, value, onChange, label, small }) =>
   </div>
 
 export const Tick = ({ on, onClick, label }) =>
-  <button className={'tick' + (on ? ' on' : '')} role="checkbox" aria-checked={!!on} aria-label={label} onClick={e => { e.stopPropagation(); onClick() }}><span>{on && <Check size={15} strokeWidth={3} />}</span></button>
+  <button type="button" className={'tick' + (on ? ' on' : '')} role="checkbox" aria-checked={!!on} aria-label={label} onClick={e => { e.stopPropagation(); onClick() }}><span>{on && <Check size={15} strokeWidth={3} />}</span></button>
 
 export function useToggle() {
   const { up } = useApp()

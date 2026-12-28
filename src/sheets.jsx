@@ -20,12 +20,13 @@ function AddLine({ label, onAdd }) {
 
 const MenuPick = ({ value, onChange, id }) => {
   const { live, t } = useApp()
-  return <select id={id} value={value} onChange={e => onChange(e.target.value)}>{live.spaces.map(s => <optgroup key={s.id} label={t.L(s.name)}>{live.menus.filter(m => m.space === s.id).map(m => <option key={m.id} value={m.id}>{t.L(m.name)}</option>)}</optgroup>)}</select>
+  return <select id={id} value={value} onChange={e => onChange(e.target.value)}>{live.spaces.map(s => <optgroup key={s.id} label={t.L(s.name)}>{live.menus.filter(m => m.space === s.id && (hasTasks(m) || m.id === value)).map(m => <option key={m.id} value={m.id}>{t.L(m.name)}</option>)}</optgroup>)}</select>
 }
 
+import { hasTasks, asModel, newBlock } from './blocks.jsx'
 export function NewItem({ menu: m0, day }) {
   const { live, up, t, modal, openItem } = useApp()
-  const first = live.menus.find(m => m.id === m0) || live.menus[0]
+  const first = live.menus.find(m => m.id === m0) || live.menus.find(hasTasks)
   const [f, set] = useState({ title: '', menu: first?.id, due: day || dueFor(first), time: '', repeat: '' })
   const menu = live.menus.find(m => m.id === f.menu)
   const save = e => {
@@ -95,13 +96,15 @@ export function EditMenu({ id, back }) {
   return <Overlay onClose={() => modal(back ? { k: 'manage' } : null)} label={t('editMenu')}><div className="form"><h2>{t('editMenu')}</h2>
     <label>{t('name')}<input id="m-name" value={t.L(m.name)} onChange={e => E(x => { x.name = e.target.value })} /></label>
     <label>{t('subtitle')}<input id="m-hint" value={t.L(m.hint)} onChange={e => E(x => { x.hint = e.target.value })} /></label>
-    <label>{t('defDays')}<input id="m-days" type="number" min="0" max="999" value={m.days ?? ''} onChange={e => E(x => { x.days = e.target.value === '' ? null : Math.max(0, +e.target.value) })} /><small>{t('defDaysHint')}</small></label>
+    <section><h3>{t('pageLayout')}</h3><Seg small label={t('pageLayout')} value={m.layout === 'blocks' ? 'blocks' : 'tabs'} onChange={v => E(x => { x.layout = v; if (v === 'blocks') x.blocks ||= ['tasks', 'notes', 'reminders', 'files'].map(k => newBlock(k, t)) })} options={[{ id: 'tabs', label: t('layTabs') }, { id: 'blocks', label: t('layBlocks') }]} /><p className="hint small">{t('layHint')}</p></section>
+    {hasTasks(m) && <><label>{t('defDays')}<input id="m-days" type="number" min="0" max="999" value={m.days ?? ''} onChange={e => E(x => { x.days = e.target.value === '' ? null : Math.max(0, +e.target.value) })} /><small>{t('defDaysHint')}</small></label>
     <section><h3>{t('fields')}</h3>{m.fields.map(f => <div className="step" key={f.id}><input value={t.L(f.name)} aria-label={t('fields')} onChange={e => E(x => { x.fields.find(y => y.id === f.id).name = e.target.value })} />
       <button className="ghost" aria-label={`${t('remove')}: ${t.L(f.name)}`} onClick={() => { const old = m.fields; E(x => { x.fields = x.fields.filter(y => y.id !== f.id) }); say(`${t('remove')}: ${t.L(f.name)}`, () => E(x => { x.fields = old })) }}><Trash2 size={17} /></button></div>)}
       <AddLine label={t('addField')} onAdd={v => E(x => { x.fields.push(newField(v)) })} /></section>
-    <section><h3>{t('parts')}</h3><div className="row wrap">{PARTS.map(p => { const on = !(m.hide || []).includes(p); return <button key={p} className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => E(x => { x.hide = on ? [...(x.hide || []), p] : x.hide.filter(y => y !== p) })}>{t(p)}</button> })}</div></section>
+    <section><h3>{t('parts')}</h3><div className="row wrap">{PARTS.map(p => { const on = !(m.hide || []).includes(p); return <button key={p} className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => E(x => { x.hide = on ? [...(x.hide || []), p] : x.hide.filter(y => y !== p) })}>{t(p)}</button> })}</div></section></>}
     <label>{t('space')}<select id="m-space" value={m.space} onChange={e => E(x => { x.space = e.target.value })}>{live.spaces.map(s => <option key={s.id} value={s.id}>{t.L(s.name)}</option>)}</select></label>
     <div className="row"><button className="chip" onClick={() => move(-1)}><ArrowUp size={17} />{t('up')}</button><button className="chip" onClick={() => move(1)}><ArrowDown size={17} />{t('down')}</button></div>
+    <section><button className="chip" onClick={() => { up(d => { (d.models ||= []).push(asModel(m, t.L(m.name))) }); say(t('modelSaved')) }}>{t('asModelB')}</button><p className="hint small">{t('modelHint')}</p></section>
     <button className="danger" onClick={() => { modal(null); go(m.space); trash('menus', id, t.L(m.name)) }}><Trash2 size={17} />{t('del')}</button>
   </div></Overlay>
 }
